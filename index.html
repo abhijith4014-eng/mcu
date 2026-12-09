@@ -88,10 +88,10 @@ const N=[
 ["Other X-Men TV",["Legion","The Gifted","The New Mutants","X-Men: The Animated Series"]],
 ["Marvel Netflix",["Daredevil","Jessica Jones","Luke Cage","Iron Fist","The Defenders","The Punisher"]],
 ["MCU side content",["Marvel One-Shots","I Am Groot","Agents of SHIELD and Slingshot","Agent Carter","Inhumans","Runaways","Cloak & Dagger","Helstrom"]]];
-const K="doomtl-v2",ch=document.getElementById("chart"),sv=document.getElementById("ed");
+const K="doomtl-v3",ch=document.getElementById("chart"),sv=document.getElementById("ed");
 const e=s=>s.replace(/&/g,"&amp;"),tot=W.reduce((a,c)=>a+c[1].length,0);
-const defs=()=>{const s=new Set();[5,6].forEach(c=>W[c][1].forEach((_,i)=>{if(i<24)s.add(c+"."+i)}));return s};
-let S;try{let v=JSON.parse(localStorage.getItem(K));if(Array.isArray(v))S=new Set(v);else{v=JSON.parse(localStorage.getItem("doomtl-v1"));if(Array.isArray(v))S=new Set(v.flatMap(k=>{const[c,i]=k.split(".").map(Number);return c==4?["6."+[28,26,27,31,29,24,30,25][i]]:[(c>4?c-1:c)+"."+i]}))}}catch(x){}
+const defs=()=>new Set();
+let S;try{const v=JSON.parse(localStorage.getItem(K));if(Array.isArray(v))S=new Set(v)}catch(x){}
 S=S||defs();
 const save=()=>{try{localStorage.setItem(K,JSON.stringify([...S]))}catch(x){}};
 const st={r:0,b:null,c:null};
