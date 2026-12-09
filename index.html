@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MCU Movies</title>
+<meta name="claude:search" content="A Marvel watch tracker drawn as a branching timeline flowchart, inspired by the TVA sacred timeline in Loki. Tap Doomsday to branch into titles to watch and titles to prune, open a group to see its movies in watch order as a connected flow, and tick each one off while progress lines light up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#060c08;--panel:#0e1913;--amber:#4be38e;--amber2:#a9b8b0;--tan:#dcefe3;--mut:#7f9a8a;--red:#a56b6b;--line:#245238;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--tan);font:16px/1.4 "Source Sans 3",system-ui,sans-serif;background:var(--bg) radial-gradient(ellipse 70% 35% at 50% 0,#12331f 0,transparent 70%) no-repeat;overflow-x:hidden}
+main{max-width:760px;margin:0 auto;padding:26px 12px 70px}
+h1{font:800 clamp(28px,8vw,44px)/1 Cinzel,Georgia,serif;letter-spacing:.06em;text-align:center;margin:0 0 30px;color:var(--amber2);text-shadow:0 0 26px #4be38e77}
+.sub{text-align:center;color:var(--mut);margin:8px 0 28px}
+#chart{position:relative}
+#ed{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#ed path{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round}
+#ed path.lit{stroke:var(--amber)}
+#ed path.pr{stroke:#5a3a3a;stroke-dasharray:3 8}
+#ed path.g{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .6s ease forwards}
+#ed path.g.pr{stroke-dasharray:1}
+@keyframes dr{to{stroke-dashoffset:0}}
+.row{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:34px 14px;margin-bottom:46px}
+.row.col{flex-direction:column;align-items:center;gap:30px;margin-bottom:0}
+button{font:inherit;color:inherit}
+.nd{cursor:pointer;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:11px 13px;width:152px;text-align:center;transition:border-color .2s,box-shadow .2s,opacity .3s}
+.nd:hover{border-color:var(--amber)}
+.nd:focus-visible{outline:2px solid var(--amber2);outline-offset:3px}
+.nd.fresh{animation:pop .45s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(-10px)}}
+.nd.dim{opacity:.4}
+.nd.sel{border-color:var(--amber);box-shadow:0 0 20px #4be38e66}
+.nd b{display:block;font-weight:600;font-size:15px}
+.nd .n{display:block;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:2px}
+.bar{display:block;height:6px;border-radius:3px;background:#0a120d;border:1px solid var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1f9d55,var(--amber));transition:width .4s}
+.root{width:176px;height:176px;border-radius:50%;display:grid;place-content:center;border-width:3px;border-color:var(--amber);background:radial-gradient(circle,#13241b,var(--panel));box-shadow:0 0 34px #4be38e55}
+.root b{font:800 25px/1 Cinzel,Georgia,serif;letter-spacing:.08em;color:var(--amber2)}
+.root .n{font-size:12px}
+.root .bar{width:110px;margin:8px auto 0}
+.br{width:min(44vw,210px)}
+.br.n{border-color:#6b4a4a}
+.br.n:hover,.br.n.sel{border-color:var(--red);box-shadow:0 0 20px #a56b6b55}
+.box{width:min(92vw,400px);max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;border:2px solid var(--line);border-radius:14px;background:#0a120d}
+#chain{margin-bottom:0}
+.it{display:flex;flex:none;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 14px}
+.it .bx{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent}
+.it.on{border-color:var(--amber);background:#13241b}
+.it.on .bx{background:var(--amber);border-color:var(--amber);color:#04120a;box-shadow:0 0 10px var(--amber)}
+.it .t{font-weight:600}
+.it.on .t{color:var(--mut)}
+.it.off{cursor:default;border-color:#3a2a2a;background:#140e0e;color:#b79c9c}
+.it.off:hover{border-color:#3a2a2a}
+.it.off .bx{border-color:#5a3a3a;color:#8a5a5a}
+.foot{text-align:center;margin-top:40px}
+.rs{cursor:pointer;background:none;border:1px solid var(--line);color:var(--mut);padding:8px 16px;border-radius:8px}
+.rs:hover{color:var(--tan);border-color:var(--amber)}
+.rs:focus-visible{outline:2px solid var(--amber2);outline-offset:2px}
+.nd.n .bar i{background:linear-gradient(90deg,#6b4a4a,#a56b6b)}
+.box.n .it.on{border-color:#a56b6b;background:#140e0e}
+.box.n .it.on .bx{background:#a56b6b;border-color:#a56b6b}
+@media (max-width:480px){main{padding:20px 10px 50px}.row{gap:28px 10px;margin-bottom:38px}.nd.cat{width:calc(50% - 5px);padding:11px 8px}.nd.cat b{font-size:14px}.br{width:calc(50% - 8px)}.root{width:150px;height:150px}.root b{font-size:22px}.box{width:100%;max-height:65dvh;padding:8px}.it{padding:13px 12px}}
+@media (max-width:340px){.nd.cat b{font-size:13px}.br b{font-size:14px}.root{width:136px;height:136px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>MCU Movies</h1>
+<div id="chart"><svg id="ed"></svg></div>
+</main>
+<script>
+const W=[
+["Fox X-Men core",["X-Men (2000)","X2: X-Men United (2003)","X-Men: The Last Stand (2006)","X-Men: First Class","X-Men: Days of Future Past"]],
+["X-Men extras",["The Wolverine","X-Men Origins: Wolverine","X-Men: Apocalypse","X-Men: Dark Phoenix","Logan"]],
+["Deadpool",["Deadpool","Deadpool 2","Deadpool & Wolverine"]],
+["Fantastic Four",["The Fantastic Four: First Steps"]],
+["Multiverse extras",["Spider-Man: Into the Spider-Verse","Spider-Man: Across the Spider-Verse","X-Men ’97 S1"]],
+["MCU Infinity Saga",["Captain America: The First Avenger","Captain Marvel","Iron Man","Iron Man 2","The Incredible Hulk","Thor","The Avengers","Iron Man 3","Thor: The Dark World","Captain America: The Winter Soldier","Guardians of the Galaxy Vol. 1","Guardians of the Galaxy Vol. 2","Avengers: Age of Ultron","Ant-Man","Captain America: Civil War","Black Widow","Black Panther","Spider-Man: Homecoming","Doctor Strange","Thor: Ragnarok","Ant-Man and the Wasp","Avengers: Infinity War","Avengers: Endgame"]],
+["MCU Multiverse Saga",["WandaVision","Loki S1","What If...? S1","Shang-Chi","The Falcon and the Winter Soldier","Spider-Man: Far From Home","Eternals","Spider-Man: No Way Home","Doctor Strange in the Multiverse of Madness","Hawkeye","Moon Knight","Black Panther: Wakanda Forever","Echo","She-Hulk","Ms. Marvel","Thor: Love and Thunder","Werewolf by Night","Guardians Holiday Special","Ant-Man and the Wasp: Quantumania","Guardians of the Galaxy Vol. 3","Secret Invasion","The Marvels","Loki S2","What If...? S2","Agatha All Along","Your Friendly Neighborhood Spider-Man S1","Captain America: Brave New World","Daredevil: Born Again","Thunderbolts*","Ironheart","Eyes of Wakanda","Wonder Man"]]];
+const N=[
+["Standalone non-MCU",["The Punisher (1989, 2004) and War Zone","Blade trilogy and Blade: The Series","Daredevil (2003) and Elektra","Hulk (2003)","Ghost Rider 1 and 2","Fantastic Four (1994, 2005, 2007, 2015)"]],
+["Sony Spider-Man universe",["Venom 1, 2 and The Last Dance","Morbius","Madame Web","Kraven the Hunter"]],
+["Shorts and promos",["LEGO Marvel: Avengers Reassembled","Team Thor and Team Darryl","No Good Deed","Spider-Ham: Caught in a Ham","The Good, the Bart, and the Loki","Peter’s To-Do List","WHiH Newsfront","Deadpool and Korg React"]],
+["Other X-Men TV",["Legion","The Gifted","The New Mutants","X-Men: The Animated Series"]],
+["Marvel Netflix",["Daredevil","Jessica Jones","Luke Cage","Iron Fist","The Defenders","The Punisher"]],
+["MCU side content",["Marvel One-Shots","I Am Groot","Agents of SHIELD and Slingshot","Agent Carter","Inhumans","Runaways","Cloak & Dagger","Helstrom"]]];
+const K="doomtl-v2",ch=document.getElementById("chart"),sv=document.getElementById("ed");
+const e=s=>s.replace(/&/g,"&amp;"),tot=W.reduce((a,c)=>a+c[1].length,0);
+const defs=()=>{const s=new Set();[5,6].forEach(c=>W[c][1].forEach((_,i)=>{if(i<24)s.add(c+"."+i)}));return s};
+let S;try{let v=JSON.parse(localStorage.getItem(K));if(Array.isArray(v))S=new Set(v);else{v=JSON.parse(localStorage.getItem("doomtl-v1"));if(Array.isArray(v))S=new Set(v.flatMap(k=>{const[c,i]=k.split(".").map(Number);return c==4?["6."+[28,26,27,31,29,24,30,25][i]]:[(c>4?c-1:c)+"."+i]}))}}catch(x){}
+S=S||defs();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify([...S]))}catch(x){}};
+const st={r:0,b:null,c:null};
+const bar='<span class="bar"><i></i></span>';
+const kk=(b,c,i)=>(b==="n"?"n":"")+c+"."+i;
+const $=(l,i)=>ch.querySelector(`[data-l="${l}"]${i==null?"":`[data-i="${i}"]`}`);
+function build(){
+const old=new Set([...ch.querySelectorAll(".nd")].map(n=>n.dataset.l+n.dataset.i));
+ch.querySelectorAll(".row").forEach(r=>r.remove());
+const L=st.b==="w"?W:N;
+let h=`<div class="row"><button class="nd root${st.r?" sel":""}" data-l="r"><b>DOOMSDAY</b><span class="n" id="rn"></span>${bar}</button></div>`;
+if(st.r)h+=`<div class="row"><button class="nd br${st.b==="w"?" sel":st.b?" dim":""}" data-l="b" data-i="w"><b>To be watched</b><span class="n" id="wn"></span>${bar}</button><button class="nd br n${st.b==="n"?" sel":st.b?" dim":""}" data-l="b" data-i="n"><b>Never need to watch</b><span class="n" id="nn"></span>${bar}</button></div>`;
+if(st.b)h+=`<div class="row">${L.map(([nm,it],i)=>`<button class="nd cat${st.c===i?" sel":st.c!=null?" dim":""}${st.b==="n"?" n":""}" data-l="c" data-i="${i}"><b>${e(nm)}</b><span class="n"></span>${bar}</button>`).join("")}</div>`;
+if(st.c!=null)h+=`<div class="row" id="chain"><div class="box${st.b==="n"?" n":""}" id="box">${L[st.c][1].map((m,i)=>`<button class="nd it" data-l="m" data-i="${i}"><span class="bx">✓</span><span class="t">${e(m)}</span></button>`).join("")}</div></div>`;
+ch.insertAdjacentHTML("beforeend",h);
+ch.querySelectorAll(".nd").forEach(n=>{if(!old.has(n.dataset.l+n.dataset.i))n.classList.add("fresh")});
+upd();
+}
+function upd(){
+let all=0;
+if(st.b)(st.b==="w"?W:N).forEach(([,it],c)=>{const n=$("c",c);let d=0;it.forEach((_,i)=>{if(S.has(kk(st.b,c,i)))d++});if(n){n.querySelector(".n").textContent=d+" / "+it.length;n.querySelector(".bar i").style.width=d/it.length*100+"%"}});
+W.forEach(([,it],c)=>it.forEach((_,i)=>{if(S.has(c+"."+i))all++}));
+const p=all/tot*100;let nx=0;N.forEach(([,it],c)=>it.forEach((_,i)=>{if(S.has("n"+c+"."+i))nx++}));
+ch.querySelectorAll("[data-i=w] .bar i").forEach(i=>i.style.width=p+"%");ch.querySelectorAll(".root .bar i").forEach(i=>i.style.width=(all+nx)/(tot+nx)*100+"%");
+const rn=document.getElementById("rn");if(rn)rn.textContent=(all+nx)+" of "+(tot+nx)+" watched";
+const wn=document.getElementById("wn");if(wn)wn.textContent=all+" / "+tot;
+ch.querySelectorAll(".it[data-i]").forEach(b=>b.classList.toggle("on",S.has(kk(st.b,st.c,b.dataset.i))));
+let na=0,nt=0;N.forEach(([,it],c)=>it.forEach((_,i)=>{nt++;if(S.has("n"+c+"."+i))na++}));
+const nn=document.getElementById("nn");if(nn)nn.textContent=na+" / "+nt;
+ch.querySelectorAll("[data-i=n] .bar i").forEach(i=>i.style.width=na/nt*100+"%");
+}
+let seen=new Set();
+function edge(a,b,cls,key){
+if(!a||!b)return;
+const c=ch.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),x1=ra.left-c.left+ra.width/2,y1=ra.bottom-c.top,x2=rb.left-c.left+rb.width/2,y2=rb.top-c.top,d=(y2-y1)/2;
+const p=document.createElementNS("http://www.w3.org/2000/svg","path");
+p.setAttribute("d",`M${x1} ${y1}C${x1} ${y1+d} ${x2} ${y2-d} ${x2} ${y2}`);
+p.setAttribute("pathLength","1");
+p.setAttribute("class",cls+(seen.has(key)?"":" g"));
+sv.appendChild(p);nk.add(key);
+}
+let nk=new Set();
+function draw(){
+sv.innerHTML="";nk=new Set();
+sv.setAttribute("width",ch.offsetWidth);sv.setAttribute("height",ch.offsetHeight);
+const r=$("r");
+if(st.r){edge(r,$("b","w"),"lit","rw");edge(r,$("b","n"),"pr","rn")}
+if(st.b){const pb=$("b",st.b),pr=st.b==="n"?"pr":"lit";(st.b==="w"?W:N).forEach((_,i)=>edge(pb,$("c",i),pr,"c"+st.b+i))}
+if(st.c!=null)edge($("c",st.c),document.getElementById("box"),st.b==="n"?"pr":"lit","bx"+st.b+st.c);
+seen=nk;
+}
+const render=()=>{build();requestAnimationFrame(draw)};
+ch.addEventListener("click",ev=>{
+const n=ev.target.closest(".nd");if(!n)return;
+const l=n.dataset.l,i=n.dataset.i;
+if(l==="m"){const k=kk(st.b,st.c,i);S.has(k)?S.delete(k):S.add(k);save();upd();draw();return}
+if(l==="r"){st.r=st.r?0:1;if(!st.r){st.b=null;st.c=null}}
+if(l==="b"){st.b=st.b===i?null:i;st.c=null}
+if(l==="c"){st.c=st.c===+i?null:+i}
+render();
+if(l==="c"&&st.c!=null)setTimeout(()=>{const c=document.getElementById("chain");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},120);
+});
+addEventListener("resize",draw);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+render();
+</script>
+</body>
+</html>
